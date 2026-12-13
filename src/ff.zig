@@ -511,17 +511,48 @@ fn roundedFill(x: i32, y: i32, w: i32, h: i32, cw: i32, ch: i32, color: i32) voi
 
 
 pub fn drawCircle(p: Point, d: i32, s: Style) void {
-    const r = @divTrunc(d, 2);
-    const cx = p.x + r;
-    const cy = p.y + r;
+    if (d <= 0) return;
 
     const fi = vexIndex(s.fill_color);
-
-    if (fi >= 0) vex.circ(cx, cy, r, fi);
-
     const si = vexIndex(s.stroke_color);
+    const sw = if (si >= 0) @max(0, s.stroke_width) else 0;
 
-    if (si >= 0 and s.stroke_width > 0) vex.circb(cx, cy, r, si);
+    if (si >= 0 and sw > 0) {
+        circleFill(p.x, p.y, d, si);
+
+        if (fi >= 0 and d - sw * 2 > 0) {
+            circleFill(p.x + sw, p.y + sw, d - sw * 2, fi);
+        }
+    } else if (fi >= 0) {
+        circleFill(p.x, p.y, d, fi);
+    }
+}
+
+fn circleFill(x: i32, y: i32, d: i32, color: i32) void {
+    const r = @divTrunc(d, 2);
+    const cx = x + r;
+    const cy = y + r;
+
+    if (@mod(d, 2) != 0) {
+        // vex.circ already spans exactly d pixels for odd diameters.
+        vex.circ(cx, cy, r, color);
+        return;
+    }
+
+    // Even diameter: vex.circ would be one pixel too wide, so sample the
+    // pixel centers and fill the exact bounding box.
+    var dy: i32 = -r;
+
+    while (dy < r) : (dy += 1) {
+        const yc = @as(f32, @floatFromInt(dy)) + 0.5;
+        const inner = @as(f32, @floatFromInt(r * r)) - yc * yc;
+        const half: f32 = @sqrt(if (inner > 0) inner else 0);
+
+        const x0: i32 = @intFromFloat(@ceil(-half - 0.5));
+        const x1: i32 = @intFromFloat(@floor(half - 0.5));
+
+        fillRect(cx + x0, cy + dy, x1 - x0 + 1, 1, color);
+    }
 }
 
 pub fn drawEllipse(p: Point, b: Size, s: Style) void {
@@ -532,19 +563,25 @@ pub fn drawEllipse(p: Point, b: Size, s: Style) void {
     const rx = @divTrunc(b.width, 2);
     const ry = @divTrunc(b.height, 2);
 
-    if (rx <= 0 or ry <= 0) return;
-
     const cx = p.x + rx;
     const cy = p.y + ry;
 
+    const odd_w = @mod(b.width, 2) != 0;
+    const odd_h = @mod(b.height, 2) != 0;
+
+    // Span exactly the requested bounding box: an even size means the
+    // center sits on a pixel boundary, so the row is one pixel narrower.
+    const last_dy: i32 = if (odd_h) ry else ry - 1;
+
     var dy: i32 = -ry;
 
-    while (dy <= ry) : (dy += 1) {
-        const t = @as(f32, @floatFromInt(dy)) / @as(f32, @floatFromInt(ry));
+    while (dy <= last_dy) : (dy += 1) {
+        const t = if (ry == 0) 0.0 else @as(f32, @floatFromInt(dy)) / @as(f32, @floatFromInt(ry));
         const span: f32 = @as(f32, @floatFromInt(rx)) * @sqrt(1.0 - t * t);
         const half: i32 = @intFromFloat(span);
+        const row_w: i32 = if (odd_w) half * 2 + 1 else half * 2;
 
-        fillRect(cx - half, cy + dy, half * 2 + 1, 1, fi);
+        fillRect(cx - half, cy + dy, row_w, 1, fi);
     }
 }
 
