@@ -208,7 +208,7 @@ const Menu = struct {
         renderStars();
 
         cpanel(75, 26, 170, 42, .{ .fill_color = .black });
-        cpanel(25, 78, 270, 44, .{ .stroke_color = .dark_blue, .stroke_width = 2 });
+        cpanel(25, 76, 270, 54, .{ .stroke_color = .dark_blue, .stroke_width = 2 });
 
         textBlockCentered(&.{
             "Boo!",
