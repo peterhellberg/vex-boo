@@ -43,16 +43,20 @@ pub fn burial(self: *Sound) void {
 pub fn clear(self: *Sound) void {
     _ = self;
 
-    // C major arpeggio spread across the four voices.
-    const notes = [_]i32{ 523, 659, 784, 1047 };
+    // C major arpeggio spread across the four voices. Triangles and a low
+    // octave keep it soft on vex's square-leaning synth.
+    const notes = [_]i32{ 262, 330, 392, 523 };
 
     for (notes, 0..) |freq, ch| {
         vex.play(.{
             .channel = @intCast(ch),
             .freq = freq,
+            .attack = 3,
+            .decay = 2,
             .sustain = 6,
-            .release = 10,
-            .volume = 35,
+            .release = 18,
+            .volume = 12,
+            .wave = vex.TONE_TRI,
         });
     }
 }
