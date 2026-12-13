@@ -1,0 +1,17 @@
+.{
+    .name = .vex_boo,
+    .version = "0.1.0",
+    .fingerprint = 0x641a04937817211b,
+    .minimum_zig_version = "0.17.0",
+    .dependencies = .{
+        .vex = .{
+            .url = "git+https://github.com/peterhellberg/vex.git#613a5588f2a1d471a6ecdc6dcc18c7fb0613c6a0",
+            .hash = "vex-0.6.4-fMaNOdtyAQDBA5hGCucEuSK-0WeA4aJuNgfyU7qzawXp",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
