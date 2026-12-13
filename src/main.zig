@@ -1131,7 +1131,7 @@ pub export fn cheat(cmd: i32, val: i32) i32 {
 }
 
 pub export fn boot() void {
-    @import("vex").title("peter.boo");
+    @import("vex").title("Boo!");
 
     Palette.apply(0);
 
